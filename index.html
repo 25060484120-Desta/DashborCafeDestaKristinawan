@@ -200,7 +200,6 @@
     }
     #btn-buka-stok:hover { background: var(--espresso); }
 
-    /* Modal Umum */
     .modal-overlay {
       display: none;
       position: fixed;
@@ -300,12 +299,12 @@
         <div class="card">
           <div class="kpi-label">Total Omzet</div>
           <div class="kpi-value" id="kpi-omzet">Rp 0</div>
-          <div class="kpi-sub">+12% dibanding sebelumnya</div>
+          <div class="kpi-sub">Otomatis dari transaksi</div>
         </div>
         <div class="card">
           <div class="kpi-label">Total Transaksi</div>
           <div class="kpi-value" id="kpi-trx">0</div>
-          <div class="kpi-sub">Cup & makanan terjual</div>
+          <div class="kpi-sub">Transaksi tercatat</div>
         </div>
         <div class="card">
           <div class="kpi-label">Rata-rata Keranjang</div>
@@ -525,6 +524,8 @@
     }
 
     // === PERIODE & GRAFIK ===
+    let periodeAktif = "hari";
+
     const dataPeriode = {
       hari: {
         omzet: 2450000, trx: 86, avg: 28488,
@@ -573,16 +574,33 @@
       options: { responsive: true }
     });
 
+    function hitungRingkasanOtomatis() {
+      const list = ambilPenjualan();
+      const totalOmzetTrx = list.reduce((sum, item) => sum + (item.harga * item.qty), 0);
+      const totalTrx = list.length;
+      const rataRata = totalTrx > 0 ? Math.round(totalOmzetTrx / totalTrx) : 0;
+
+      if (periodeAktif === "hari") {
+        document.getElementById("kpi-omzet").innerText = rupiah(totalOmzetTrx);
+        document.getElementById("kpi-trx").innerText = totalTrx;
+        document.getElementById("kpi-avg").innerText = rupiah(rataRata);
+      } else {
+        const d = dataPeriode[periodeAktif];
+        document.getElementById("kpi-omzet").innerText = rupiah(d.omzet);
+        document.getElementById("kpi-trx").innerText = d.trx;
+        document.getElementById("kpi-avg").innerText = rupiah(d.avg);
+      }
+    }
+
     function gantiPeriode(key, btn) {
+      periodeAktif = key;
       document.querySelectorAll(".period-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       const d = dataPeriode[key];
-      document.getElementById("kpi-omzet").innerText = rupiah(d.omzet);
-      document.getElementById("kpi-trx").innerText = d.trx;
-      document.getElementById("kpi-avg").innerText = rupiah(d.avg);
       chartPendapatan.data.labels = d.labels;
       chartPendapatan.data.datasets[0].data = d.values;
       chartPendapatan.update();
+      hitungRingkasanOtomatis();
     }
 
     function pindahTab(nama, btn) {
@@ -715,6 +733,8 @@
           </td>
         </tr>
       `).join("");
+
+      hitungRingkasanOtomatis();
     }
 
     function bukaModalPenjualan() {
@@ -845,10 +865,10 @@
     }
 
     // Inisialisasi
-    gantiPeriode("hari", document.querySelector(".period-btn"));
     renderInventaris();
     renderPenjualan();
     renderKaryawan();
+    gantiPeriode("hari", document.querySelector(".period-btn"));
   </script>
 </body>
 </html>
