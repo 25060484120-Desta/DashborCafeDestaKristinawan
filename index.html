@@ -345,4 +345,267 @@
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
           <h3 style="margin:0;">Daftar Stok & Varian Rasa</h3>
-          <button class="
+          <button class="btn btn-restock" onclick="bukaModalStok()">+ Tambah Stok / Rasa</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Bahan / Produk</th>
+                <th>Varian Rasa</th>
+                <th>Stok</th>
+                <th>Batas Min.</th>
+                <th>Status</th>
+                <th>Aksi Cepat</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-inventaris"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-karyawan" class="section">
+      <div class="card">
+        <h3>Jadwal Shift Hari Ini</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>Posisi</th>
+              <th>Shift</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Rani</td><td>Barista / Kasir</td><td>Pagi (08:00 - 16:00)</td><td><span class="pill pill-ok">Hadir</span></td></tr>
+            <tr><td>Bima</td><td>Barista</td><td>Pagi (08:00 - 16:00)</td><td><span class="pill pill-ok">Hadir</span></td></tr>
+            <tr><td>Dimas</td><td>Barista / Kasir</td><td>Sore (15:00 - 23:00)</td><td><span class="pill pill-warn">Menunggu Shift</span></td></tr>
+            <tr><td>Salsa</td><td>Kitchen</td><td>Sore (15:00 - 23:00)</td><td><span class="pill pill-warn">Menunggu Shift</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-keuangan" class="section">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Total Pemasukan (Bulan Ini)</div>
+          <div class="kpi-value">Rp 68.400.000</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Total Pengeluaran Bahan & Operasional</div>
+          <div class="kpi-value">Rp 39.200.000</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Laba Bersih Estimasi</div>
+          <div class="kpi-value" style="color:var(--sage);">Rp 29.200.000</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button id="btn-buka-stok" onclick="bukaModalStok()">+ Kelola Stok & Rasa</button>
+
+  <div id="modal-stok">
+    <div class="box">
+      <button class="btn-tutup" onclick="tutupModalStok()">Tutup ✕</button>
+      <h3>Tambah Stok & Varian Rasa</h3>
+      <form id="form-stok" onsubmit="simpanStokBaru(event)">
+        <label>Nama Bahan / Produk</label>
+        <input type="text" id="in-nama" placeholder="Contoh: Sirup Monin / Powder" required>
+
+        <label>Varian Rasa</label>
+        <input type="text" id="in-rasa" placeholder="Contoh: Hazelnut / Matcha / Aren" required>
+
+        <div class="form-row">
+          <div>
+            <label>Jumlah Stok</label>
+            <input type="number" id="in-stok" min="0" value="5" required>
+          </div>
+          <div>
+            <label>Satuan</label>
+            <input type="text" id="in-satuan" value="botol" placeholder="botol/gram/kg" required>
+          </div>
+          <div>
+            <label>Batas Min.</label>
+            <input type="number" id="in-min" min="0" value="2" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-simpan">Simpan ke Inventaris</button>
+      </form>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px;">
+        *Data tersimpan otomatis di browser perangkat ini (localStorage) sehingga tidak hilang saat di-refresh.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const dataPeriode = {
+      hari: {
+        omzet: 2450000, trx: 86, avg: 28488,
+        labels: ["09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00"],
+        values: [220000, 410000, 380000, 290000, 430000, 480000, 240000]
+      },
+      minggu: {
+        omzet: 16800000, trx: 590, avg: 28475,
+        labels: ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"],
+        values: [1900000, 2100000, 2000000, 2300000, 2700000, 3200000, 2600000]
+      },
+      bulan: {
+        omzet: 68400000, trx: 2410, avg: 28382,
+        labels: ["Minggu 1", "Minggu 2", "Minggu 3", "Minggu 4"],
+        values: [15200000, 16800000, 17900000, 18500000]
+      }
+    };
+
+    const rupiah = (n) => "Rp " + Number(n).toLocaleString("id-ID");
+
+    const ctxPendapatan = document.getElementById("chartPendapatan").getContext("2d");
+    let chartPendapatan = new Chart(ctxPendapatan, {
+      type: "line",
+      data: {
+        labels: dataPeriode.hari.labels,
+        datasets: [{
+          label: "Omzet (Rp)",
+          data: dataPeriode.hari.values,
+          borderColor: "#5c3d2e",
+          backgroundColor: "rgba(198,139,89,0.2)",
+          fill: true,
+          tension: 0.35
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    const ctxMenu = document.getElementById("chartMenu").getContext("2d");
+    new Chart(ctxMenu, {
+      type: "doughnut",
+      data: {
+        labels: ["Kopi Susu Mati Rasa", "Hazelnut Latte", "Matcha Latte", "Red Velvet", "Espresso"],
+        datasets: [{
+          data: [38, 22, 18, 12, 10],
+          backgroundColor: ["#2c1d14", "#5c3d2e", "#c68b59", "#3a7d44", "#a89f91"]
+        }]
+      },
+      options: { responsive: true }
+    });
+
+    function gantiPeriode(key, btn) {
+      document.querySelectorAll(".period-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const d = dataPeriode[key];
+      document.getElementById("kpi-omzet").innerText = rupiah(d.omzet);
+      document.getElementById("kpi-trx").innerText = d.trx;
+      document.getElementById("kpi-avg").innerText = rupiah(d.avg);
+
+      chartPendapatan.data.labels = d.labels;
+      chartPendapatan.data.datasets[0].data = d.values;
+      chartPendapatan.update();
+    }
+
+    function pindahTab(nama, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById("tab-" + nama).classList.add("active");
+      document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("judul-halaman").innerText = btn.innerText.replace(/\d+/g, "").trim();
+    }
+
+    const STORAGE_KEY = "stok_cafe_mati_rasa_v1";
+
+    function ambilStok() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+      return [
+        { nama: "Biji Kopi", rasa: "Espresso Blend", stok: 10, satuan: "kg", min: 2 },
+        { nama: "Susu UHT", rasa: "Full Cream", stok: 8, satuan: "liter", min: 10 },
+        { nama: "Sirup Monin", rasa: "Hazelnut", stok: 4, satuan: "botol", min: 2 },
+        { nama: "Powder Minuman", rasa: "Matcha", stok: 1, satuan: "pack", min: 2 },
+        { nama: "Powder Minuman", rasa: "Red Velvet", stok: 3, satuan: "pack", min: 2 }
+      ];
+    }
+
+    function simpanStok(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderInventaris();
+    }
+
+    function renderInventaris() {
+      const list = ambilStok();
+      const tbody = document.getElementById("tabel-inventaris");
+      let jumlahKritis = 0;
+
+      tbody.innerHTML = list.map((item, i) => {
+        const kritis = item.stok <= item.min;
+        if (kritis) jumlahKritis++;
+        return `
+          <tr>
+            <td><strong>${item.nama}</strong></td>
+            <td>${item.rasa}</td>
+            <td>${item.stok} ${item.satuan}</td>
+            <td>${item.min} ${item.satuan}</td>
+            <td>
+              <span class="pill ${kritis ? 'pill-danger' : 'pill-ok'}">
+                ${kritis ? 'Menipis / Kritis' : 'Aman'}
+              </span>
+            </td>
+            <td>
+              <button class="btn btn-min" onclick="ubahStok(${i}, -1)">-</button>
+              <button class="btn btn-plus" onclick="ubahStok(${i}, 1)">+</button>
+              <button class="btn btn-restock" onclick="ubahStok(${i}, 5)">+5</button>
+              <button class="btn btn-hapus" onclick="hapusStok(${i})">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.getElementById("badge-kritis").innerText = jumlahKritis;
+      document.getElementById("kpi-kritis").innerText = jumlahKritis;
+    }
+
+    function ubahStok(index, delta) {
+      const list = ambilStok();
+      list[index].stok = Math.max(0, list[index].stok + delta);
+      simpanStok(list);
+    }
+
+    function hapusStok(index) {
+      if (!confirm("Hapus item stok ini?")) return;
+      const list = ambilStok();
+      list.splice(index, 1);
+      simpanStok(list);
+    }
+
+    function bukaModalStok() {
+      document.getElementById("modal-stok").style.display = "flex";
+    }
+    function tutupModalStok() {
+      document.getElementById("modal-stok").style.display = "none";
+    }
+
+    function simpanStokBaru(e) {
+      e.preventDefault();
+      const list = ambilStok();
+      list.push({
+        nama: document.getElementById("in-nama").value.trim(),
+        rasa: document.getElementById("in-rasa").value.trim(),
+        stok: Number(document.getElementById("in-stok").value),
+        satuan: document.getElementById("in-satuan").value.trim(),
+        min: Number(document.getElementById("in-min").value)
+      });
+      simpanStok(list);
+      document.getElementById("form-stok").reset();
+      document.getElementById("in-stok").value = 5;
+      document.getElementById("in-satuan").value = "botol";
+      document.getElementById("in-min").value = 2;
+      tutupModalStok();
+      const tombolInv = document.querySelectorAll(".nav button")[2];
+      pindahTab("inventaris", tombolInv);
+    }
+
+    gantiPeriode("hari", document.querySelector(".period-btn"));
+    renderInventaris();
+  </script>
+</body>
+</html>
