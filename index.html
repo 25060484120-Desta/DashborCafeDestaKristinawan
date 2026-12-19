@@ -29,7 +29,6 @@
       min-height: 100vh;
     }
 
-    /* Sidebar */
     .sidebar {
       width: 250px;
       background: var(--espresso);
@@ -65,4 +64,285 @@
     }
     .nav button:hover, .nav button.active {
       background: rgba(198,139,89,0.22);
-      color: #
+      color: #fff;
+      font-weight: 600;
+    }
+    .badge {
+      background: var(--danger);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: bold;
+    }
+
+    .main {
+      flex: 1;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .topbar h2 { font-size: 22px; }
+    .topbar p { font-size: 13px; color: var(--muted); }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .period-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .period-btn.active {
+      background: var(--coffee);
+      color: #fff;
+      border-color: var(--coffee);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(44,29,20,0.04);
+    }
+    .kpi-label { font-size: 13px; color: var(--muted); }
+    .kpi-value { font-size: 24px; font-weight: 700; margin: 6px 0 4px; color: var(--espresso); }
+    .kpi-sub { font-size: 12px; color: var(--sage); font-weight: 600; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card h3 { font-size: 16px; margin-bottom: 14px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .pill {
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .pill-ok { background: #e6f4ea; color: var(--sage); }
+    .pill-warn { background: #fef3c7; color: var(--warning); }
+    .pill-danger { background: #fdecea; color: var(--danger); }
+
+    .btn {
+      border: none;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn-restock { background: var(--sage); color: #fff; }
+    .btn-min { background: #ffe0b2; color: #b45309; }
+    .btn-plus { background: #dcfce7; color: #166534; }
+    .btn-hapus { background: #fee2e2; color: #991b1b; }
+
+    #btn-buka-stok {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--coffee);
+      color: #fff;
+      border: none;
+      padding: 13px 20px;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 5px 16px rgba(0,0,0,0.28);
+      z-index: 9999;
+    }
+    #btn-buka-stok:hover { background: var(--espresso); }
+
+    #modal-stok {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 10000;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    #modal-stok .box {
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    #modal-stok input {
+      width: 100%;
+      padding: 9px 10px;
+      margin: 4px 0 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .form-row { display: flex; gap: 8px; }
+    .form-row > div { flex: 1; }
+    .btn-simpan {
+      width: 100%;
+      background: var(--sage);
+      color: #fff;
+      border: none;
+      padding: 11px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-tutup {
+      float: right;
+      background: #eee;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .nav { display: flex; overflow-x: auto; gap: 6px; }
+      .nav button { white-space: nowrap; width: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>☕ Cafe Mati Rasa</h1>
+      <p>Owner: DESTA KRISTINAWAN</p>
+    </div>
+    <nav class="nav">
+      <button class="active" onclick="pindahTab('ringkasan', this)">Ringkasan</button>
+      <button onclick="pindahTab('penjualan', this)">Penjualan & Transaksi</button>
+      <button onclick="pindahTab('inventaris', this)">
+        Inventaris & Stok
+        <span class="badge" id="badge-kritis">0</span>
+      </button>
+      <button onclick="pindahTab('karyawan', this)">Karyawan & Shift</button>
+      <button onclick="pindahTab('keuangan', this)">Laporan Keuangan</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h2 id="judul-halaman">Ringkasan Bisnis</h2>
+        <p>Pantau performa Cafe Mati Rasa secara real-time</p>
+      </div>
+      <div class="controls">
+        <button class="period-btn active" onclick="gantiPeriode('hari', this)">Hari Ini</button>
+        <button class="period-btn" onclick="gantiPeriode('minggu', this)">7 Hari Terakhir</button>
+        <button class="period-btn" onclick="gantiPeriode('bulan', this)">Bulan Ini</button>
+      </div>
+    </div>
+
+    <section id="tab-ringkasan" class="section active">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Total Omzet</div>
+          <div class="kpi-value" id="kpi-omzet">Rp 0</div>
+          <div class="kpi-sub">+12% dibanding sebelumnya</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Total Transaksi</div>
+          <div class="kpi-value" id="kpi-trx">0</div>
+          <div class="kpi-sub">Cup & makanan terjual</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Rata-rata Keranjang</div>
+          <div class="kpi-value" id="kpi-avg">Rp 0</div>
+          <div class="kpi-sub">Per transaksi</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Stok Perlu Restock</div>
+          <div class="kpi-value" id="kpi-kritis">0</div>
+          <div class="kpi-sub" style="color:var(--danger);">Item di bawah batas min.</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Tren Pendapatan</h3>
+          <canvas id="chartPendapatan" height="190"></canvas>
+        </div>
+        <div class="card">
+          <h3>Menu Terlaris</h3>
+          <canvas id="chartMenu" height="190"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-penjualan" class="section">
+      <div class="card">
+        <h3>Riwayat Transaksi Terbaru</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Menu</th>
+              <th>Qty</th>
+              <th>Total</th>
+              <th>Kasir</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>10:15</td><td>Kopi Susu Mati Rasa</td><td>2</td><td>Rp 44.000</td><td>Rani</td></tr>
+            <tr><td>10:42</td><td>Matcha Latte</td><td>1</td><td>Rp 26.000</td><td>Rani</td></tr>
+            <tr><td>11:05</td><td>Espresso Double</td><td>3</td><td>Rp 54.000</td><td>Bima</td></tr>
+            <tr><td>12:20</td><td>Hazelnut Latte + Croissant</td><td>2</td><td>Rp 68.000</td><td>Bima</td></tr>
+            <tr><td>13:10</td><td>Red Velvet Iced</td><td>2</td><td>Rp 50.000</td><td>Rani</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-inventaris" class="section">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <h3 style="margin:0;">Daftar Stok & Varian Rasa</h3>
+          <button class="
