@@ -141,6 +141,15 @@
       margin-bottom: 20px;
     }
     .card h3 { font-size: 16px; margin-bottom: 14px; }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-header h3 { margin: 0; }
 
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td {
@@ -169,6 +178,7 @@
       font-weight: 600;
     }
     .btn-restock { background: var(--sage); color: #fff; }
+    .btn-edit { background: #e0f2fe; color: #0369a1; }
     .btn-min { background: #ffe0b2; color: #b45309; }
     .btn-plus { background: #dcfce7; color: #166534; }
     .btn-hapus { background: #fee2e2; color: #991b1b; }
@@ -190,7 +200,8 @@
     }
     #btn-buka-stok:hover { background: var(--espresso); }
 
-    #modal-stok {
+    /* Modal Umum */
+    .modal-overlay {
       display: none;
       position: fixed;
       inset: 0;
@@ -200,7 +211,7 @@
       align-items: center;
       padding: 16px;
     }
-    #modal-stok .box {
+    .modal-box {
       background: #fff;
       color: var(--text);
       width: 100%;
@@ -211,10 +222,12 @@
       padding: 20px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.3);
     }
-    #modal-stok input {
+    .modal-box h3 { margin-bottom: 12px; }
+    .modal-box label { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .modal-box input, .modal-box select {
       width: 100%;
       padding: 9px 10px;
-      margin: 4px 0 10px;
+      margin: 4px 0 12px;
       border: 1px solid #ccc;
       border-radius: 8px;
       font-size: 14px;
@@ -258,7 +271,7 @@
     </div>
     <nav class="nav">
       <button class="active" onclick="pindahTab('ringkasan', this)">Ringkasan</button>
-      <button onclick="pindahTab('penjualan', this)">Penjualan & Transaksi</button>
+      <button onclick="pindahTab('penjualan', this)">Penjualan & Harga</button>
       <button onclick="pindahTab('inventaris', this)">
         Inventaris & Stok
         <span class="badge" id="badge-kritis">0</span>
@@ -281,6 +294,7 @@
       </div>
     </div>
 
+    <!-- RINGKASAN -->
     <section id="tab-ringkasan" class="section active">
       <div class="kpi-grid">
         <div class="card">
@@ -317,34 +331,37 @@
       </div>
     </section>
 
+    <!-- PENJUALAN & HARGA -->
     <section id="tab-penjualan" class="section">
       <div class="card">
-        <h3>Riwayat Transaksi Terbaru</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Waktu</th>
-              <th>Menu</th>
-              <th>Qty</th>
-              <th>Total</th>
-              <th>Kasir</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>10:15</td><td>Kopi Susu Mati Rasa</td><td>2</td><td>Rp 44.000</td><td>Rani</td></tr>
-            <tr><td>10:42</td><td>Matcha Latte</td><td>1</td><td>Rp 26.000</td><td>Rani</td></tr>
-            <tr><td>11:05</td><td>Espresso Double</td><td>3</td><td>Rp 54.000</td><td>Bima</td></tr>
-            <tr><td>12:20</td><td>Hazelnut Latte + Croissant</td><td>2</td><td>Rp 68.000</td><td>Bima</td></tr>
-            <tr><td>13:10</td><td>Red Velvet Iced</td><td>2</td><td>Rp 50.000</td><td>Rani</td></tr>
-          </tbody>
-        </table>
+        <div class="card-header">
+          <h3>Riwayat Penjualan & Daftar Harga</h3>
+          <button class="btn btn-restock" onclick="bukaModalPenjualan()">+ Tambah Penjualan</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>Menu</th>
+                <th>Harga Satuan</th>
+                <th>Qty</th>
+                <th>Total</th>
+                <th>Kasir</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-penjualan"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
+    <!-- INVENTARIS & STOK -->
     <section id="tab-inventaris" class="section">
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-          <h3 style="margin:0;">Daftar Stok & Varian Rasa</h3>
+        <div class="card-header">
+          <h3>Daftar Stok & Varian Rasa</h3>
           <button class="btn btn-restock" onclick="bukaModalStok()">+ Tambah Stok / Rasa</button>
         </div>
         <div style="overflow-x:auto;">
@@ -365,28 +382,31 @@
       </div>
     </section>
 
+    <!-- KARYAWAN & SHIFT -->
     <section id="tab-karyawan" class="section">
       <div class="card">
-        <h3>Jadwal Shift Hari Ini</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Nama</th>
-              <th>Posisi</th>
-              <th>Shift</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>Rani</td><td>Barista / Kasir</td><td>Pagi (08:00 - 16:00)</td><td><span class="pill pill-ok">Hadir</span></td></tr>
-            <tr><td>Bima</td><td>Barista</td><td>Pagi (08:00 - 16:00)</td><td><span class="pill pill-ok">Hadir</span></td></tr>
-            <tr><td>Dimas</td><td>Barista / Kasir</td><td>Sore (15:00 - 23:00)</td><td><span class="pill pill-warn">Menunggu Shift</span></td></tr>
-            <tr><td>Salsa</td><td>Kitchen</td><td>Sore (15:00 - 23:00)</td><td><span class="pill pill-warn">Menunggu Shift</span></td></tr>
-          </tbody>
-        </table>
+        <div class="card-header">
+          <h3>Daftar Karyawan & Jadwal Shift</h3>
+          <button class="btn btn-restock" onclick="bukaModalKaryawan()">+ Tambah Karyawan</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Posisi</th>
+                <th>Shift</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-karyawan"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
+    <!-- KEUANGAN -->
     <section id="tab-keuangan" class="section">
       <div class="kpi-grid">
         <div class="card">
@@ -407,9 +427,10 @@
 
   <button id="btn-buka-stok" onclick="bukaModalStok()">+ Kelola Stok & Rasa</button>
 
-  <div id="modal-stok">
-    <div class="box">
-      <button class="btn-tutup" onclick="tutupModalStok()">Tutup ✕</button>
+  <!-- MODAL STOK -->
+  <div id="modal-stok" class="modal-overlay">
+    <div class="modal-box">
+      <button class="btn-tutup" onclick="tutupModal('modal-stok')">Tutup ✕</button>
       <h3>Tambah Stok & Varian Rasa</h3>
       <form id="form-stok" onsubmit="simpanStokBaru(event)">
         <label>Nama Bahan / Produk</label>
@@ -434,13 +455,76 @@
         </div>
         <button type="submit" class="btn-simpan">Simpan ke Inventaris</button>
       </form>
-      <p style="font-size:12px;color:var(--muted);margin-top:10px;">
-        *Data tersimpan otomatis di browser perangkat ini (localStorage) sehingga tidak hilang saat di-refresh.
-      </p>
+    </div>
+  </div>
+
+  <!-- MODAL PENJUALAN & HARGA -->
+  <div id="modal-penjualan" class="modal-overlay">
+    <div class="modal-box">
+      <button class="btn-tutup" onclick="tutupModal('modal-penjualan')">Tutup ✕</button>
+      <h3 id="judul-modal-penjualan">Tambah Penjualan</h3>
+      <form id="form-penjualan" onsubmit="simpanPenjualan(event)">
+        <input type="hidden" id="pj-index" value="-1">
+        <div class="form-row">
+          <div>
+            <label>Waktu</label>
+            <input type="text" id="pj-waktu" placeholder="14:30" required>
+          </div>
+          <div>
+            <label>Kasir</label>
+            <input type="text" id="pj-kasir" placeholder="Rani / Bima" required>
+          </div>
+        </div>
+        <label>Nama Menu</label>
+        <input type="text" id="pj-menu" placeholder="Contoh: Kopi Susu Mati Rasa" required>
+        <div class="form-row">
+          <div>
+            <label>Harga Satuan (Rp)</label>
+            <input type="number" id="pj-harga" min="0" placeholder="22000" required>
+          </div>
+          <div>
+            <label>Qty</label>
+            <input type="number" id="pj-qty" min="1" value="1" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-simpan">Simpan Penjualan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL KARYAWAN & SHIFT -->
+  <div id="modal-karyawan" class="modal-overlay">
+    <div class="modal-box">
+      <button class="btn-tutup" onclick="tutupModal('modal-karyawan')">Tutup ✕</button>
+      <h3 id="judul-modal-karyawan">Tambah Karyawan</h3>
+      <form id="form-karyawan" onsubmit="simpanKaryawan(event)">
+        <input type="hidden" id="kr-index" value="-1">
+        <label>Nama Karyawan</label>
+        <input type="text" id="kr-nama" placeholder="Contoh: Rani" required>
+        <label>Posisi</label>
+        <input type="text" id="kr-posisi" placeholder="Barista / Kasir / Kitchen" required>
+        <label>Jadwal Shift</label>
+        <input type="text" id="kr-shift" placeholder="Pagi (08:00 - 16:00)" required>
+        <label>Status</label>
+        <select id="kr-status">
+          <option value="Hadir">Hadir</option>
+          <option value="Menunggu Shift">Menunggu Shift</option>
+          <option value="Izin">Izin</option>
+          <option value="Libur">Libur</option>
+        </select>
+        <button type="submit" class="btn-simpan">Simpan Karyawan</button>
+      </form>
     </div>
   </div>
 
   <script>
+    const rupiah = (n) => "Rp " + Number(n).toLocaleString("id-ID");
+
+    function tutupModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+
+    // === PERIODE & GRAFIK ===
     const dataPeriode = {
       hari: {
         omzet: 2450000, trx: 86, avg: 28488,
@@ -458,8 +542,6 @@
         values: [15200000, 16800000, 17900000, 18500000]
       }
     };
-
-    const rupiah = (n) => "Rp " + Number(n).toLocaleString("id-ID");
 
     const ctxPendapatan = document.getElementById("chartPendapatan").getContext("2d");
     let chartPendapatan = new Chart(ctxPendapatan, {
@@ -498,7 +580,6 @@
       document.getElementById("kpi-omzet").innerText = rupiah(d.omzet);
       document.getElementById("kpi-trx").innerText = d.trx;
       document.getElementById("kpi-avg").innerText = rupiah(d.avg);
-
       chartPendapatan.data.labels = d.labels;
       chartPendapatan.data.datasets[0].data = d.values;
       chartPendapatan.update();
@@ -512,10 +593,11 @@
       document.getElementById("judul-halaman").innerText = btn.innerText.replace(/\d+/g, "").trim();
     }
 
-    const STORAGE_KEY = "stok_cafe_mati_rasa_v1";
+    // === 1. INVENTARIS & STOK ===
+    const KEY_STOK = "stok_cafe_mati_rasa_v1";
 
     function ambilStok() {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(KEY_STOK);
       if (saved) return JSON.parse(saved);
       return [
         { nama: "Biji Kopi", rasa: "Espresso Blend", stok: 10, satuan: "kg", min: 2 },
@@ -527,7 +609,7 @@
     }
 
     function simpanStok(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      localStorage.setItem(KEY_STOK, JSON.stringify(list));
       renderInventaris();
     }
 
@@ -545,11 +627,7 @@
             <td>${item.rasa}</td>
             <td>${item.stok} ${item.satuan}</td>
             <td>${item.min} ${item.satuan}</td>
-            <td>
-              <span class="pill ${kritis ? 'pill-danger' : 'pill-ok'}">
-                ${kritis ? 'Menipis / Kritis' : 'Aman'}
-              </span>
-            </td>
+            <td><span class="pill ${kritis ? 'pill-danger' : 'pill-ok'}">${kritis ? 'Menipis / Kritis' : 'Aman'}</span></td>
             <td>
               <button class="btn btn-min" onclick="ubahStok(${i}, -1)">-</button>
               <button class="btn btn-plus" onclick="ubahStok(${i}, 1)">+</button>
@@ -580,9 +658,6 @@
     function bukaModalStok() {
       document.getElementById("modal-stok").style.display = "flex";
     }
-    function tutupModalStok() {
-      document.getElementById("modal-stok").style.display = "none";
-    }
 
     function simpanStokBaru(e) {
       e.preventDefault();
@@ -599,13 +674,181 @@
       document.getElementById("in-stok").value = 5;
       document.getElementById("in-satuan").value = "botol";
       document.getElementById("in-min").value = 2;
-      tutupModalStok();
-      const tombolInv = document.querySelectorAll(".nav button")[2];
-      pindahTab("inventaris", tombolInv);
+      tutupModal("modal-stok");
+      pindahTab("inventaris", document.querySelectorAll(".nav button")[2]);
     }
 
+    // === 2. PENJUALAN & HARGA ===
+    const KEY_PENJUALAN = "penjualan_cafe_mati_rasa_v1";
+
+    function ambilPenjualan() {
+      const saved = localStorage.getItem(KEY_PENJUALAN);
+      if (saved) return JSON.parse(saved);
+      return [
+        { waktu: "10:15", menu: "Kopi Susu Mati Rasa", harga: 22000, qty: 2, kasir: "Rani" },
+        { waktu: "10:42", menu: "Matcha Latte", harga: 26000, qty: 1, kasir: "Rani" },
+        { waktu: "11:05", menu: "Espresso Double", harga: 18000, qty: 3, kasir: "Bima" },
+        { waktu: "12:20", menu: "Hazelnut Latte + Croissant", harga: 34000, qty: 2, kasir: "Bima" },
+        { waktu: "13:10", menu: "Red Velvet Iced", harga: 25000, qty: 2, kasir: "Rani" }
+      ];
+    }
+
+    function simpanListPenjualan(list) {
+      localStorage.setItem(KEY_PENJUALAN, JSON.stringify(list));
+      renderPenjualan();
+    }
+
+    function renderPenjualan() {
+      const list = ambilPenjualan();
+      const tbody = document.getElementById("tabel-penjualan");
+      tbody.innerHTML = list.map((item, i) => `
+        <tr>
+          <td>${item.waktu}</td>
+          <td><strong>${item.menu}</strong></td>
+          <td>${rupiah(item.harga)}</td>
+          <td>${item.qty}</td>
+          <td><strong>${rupiah(item.harga * item.qty)}</strong></td>
+          <td>${item.kasir}</td>
+          <td>
+            <button class="btn btn-edit" onclick="editPenjualan(${i})">Edit</button>
+            <button class="btn btn-hapus" onclick="hapusPenjualan(${i})">Hapus</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function bukaModalPenjualan() {
+      document.getElementById("judul-modal-penjualan").innerText = "Tambah Penjualan";
+      document.getElementById("form-penjualan").reset();
+      document.getElementById("pj-index").value = "-1";
+      const now = new Date();
+      document.getElementById("pj-waktu").value =
+        String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("pj-qty").value = 1;
+      document.getElementById("modal-penjualan").style.display = "flex";
+    }
+
+    function editPenjualan(i) {
+      const item = ambilPenjualan()[i];
+      document.getElementById("judul-modal-penjualan").innerText = "Edit Penjualan & Harga";
+      document.getElementById("pj-index").value = i;
+      document.getElementById("pj-waktu").value = item.waktu;
+      document.getElementById("pj-menu").value = item.menu;
+      document.getElementById("pj-harga").value = item.harga;
+      document.getElementById("pj-qty").value = item.qty;
+      document.getElementById("pj-kasir").value = item.kasir;
+      document.getElementById("modal-penjualan").style.display = "flex";
+    }
+
+    function simpanPenjualan(e) {
+      e.preventDefault();
+      const list = ambilPenjualan();
+      const idx = Number(document.getElementById("pj-index").value);
+      const data = {
+        waktu: document.getElementById("pj-waktu").value.trim(),
+        menu: document.getElementById("pj-menu").value.trim(),
+        harga: Number(document.getElementById("pj-harga").value),
+        qty: Number(document.getElementById("pj-qty").value),
+        kasir: document.getElementById("pj-kasir").value.trim()
+      };
+      if (idx === -1) list.unshift(data);
+      else list[idx] = data;
+      simpanListPenjualan(list);
+      tutupModal("modal-penjualan");
+    }
+
+    function hapusPenjualan(i) {
+      if (!confirm("Hapus transaksi ini?")) return;
+      const list = ambilPenjualan();
+      list.splice(i, 1);
+      simpanListPenjualan(list);
+    }
+
+    // === 3. KARYAWAN & SHIFT ===
+    const KEY_KARYAWAN = "karyawan_cafe_mati_rasa_v1";
+
+    function ambilKaryawan() {
+      const saved = localStorage.getItem(KEY_KARYAWAN);
+      if (saved) return JSON.parse(saved);
+      return [
+        { nama: "Rani", posisi: "Barista / Kasir", shift: "Pagi (08:00 - 16:00)", status: "Hadir" },
+        { nama: "Bima", posisi: "Barista", shift: "Pagi (08:00 - 16:00)", status: "Hadir" },
+        { nama: "Dimas", posisi: "Barista / Kasir", shift: "Sore (15:00 - 23:00)", status: "Menunggu Shift" },
+        { nama: "Salsa", posisi: "Kitchen", shift: "Sore (15:00 - 23:00)", status: "Menunggu Shift" }
+      ];
+    }
+
+    function simpanListKaryawan(list) {
+      localStorage.setItem(KEY_KARYAWAN, JSON.stringify(list));
+      renderKaryawan();
+    }
+
+    function renderKaryawan() {
+      const list = ambilKaryawan();
+      const tbody = document.getElementById("tabel-karyawan");
+      tbody.innerHTML = list.map((item, i) => {
+        const cls = item.status === "Hadir" ? "pill-ok" : (item.status === "Menunggu Shift" ? "pill-warn" : "pill-danger");
+        return `
+          <tr>
+            <td><strong>${item.nama}</strong></td>
+            <td>${item.posisi}</td>
+            <td>${item.shift}</td>
+            <td><span class="pill ${cls}">${item.status}</span></td>
+            <td>
+              <button class="btn btn-edit" onclick="editKaryawan(${i})">Edit</button>
+              <button class="btn btn-hapus" onclick="hapusKaryawan(${i})">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function bukaModalKaryawan() {
+      document.getElementById("judul-modal-karyawan").innerText = "Tambah Karyawan";
+      document.getElementById("form-karyawan").reset();
+      document.getElementById("kr-index").value = "-1";
+      document.getElementById("modal-karyawan").style.display = "flex";
+    }
+
+    function editKaryawan(i) {
+      const item = ambilKaryawan()[i];
+      document.getElementById("judul-modal-karyawan").innerText = "Edit Karyawan & Shift";
+      document.getElementById("kr-index").value = i;
+      document.getElementById("kr-nama").value = item.nama;
+      document.getElementById("kr-posisi").value = item.posisi;
+      document.getElementById("kr-shift").value = item.shift;
+      document.getElementById("kr-status").value = item.status;
+      document.getElementById("modal-karyawan").style.display = "flex";
+    }
+
+    function simpanKaryawan(e) {
+      e.preventDefault();
+      const list = ambilKaryawan();
+      const idx = Number(document.getElementById("kr-index").value);
+      const data = {
+        nama: document.getElementById("kr-nama").value.trim(),
+        posisi: document.getElementById("kr-posisi").value.trim(),
+        shift: document.getElementById("kr-shift").value.trim(),
+        status: document.getElementById("kr-status").value
+      };
+      if (idx === -1) list.push(data);
+      else list[idx] = data;
+      simpanListKaryawan(list);
+      tutupModal("modal-karyawan");
+    }
+
+    function hapusKaryawan(i) {
+      if (!confirm("Hapus data karyawan ini?")) return;
+      const list = ambilKaryawan();
+      list.splice(i, 1);
+      simpanListKaryawan(list);
+    }
+
+    // Inisialisasi
     gantiPeriode("hari", document.querySelector(".period-btn"));
     renderInventaris();
+    renderPenjualan();
+    renderKaryawan();
   </script>
 </body>
 </html>
